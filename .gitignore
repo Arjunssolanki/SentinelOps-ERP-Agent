@@ -1,0 +1,44 @@
+# Environment variables & secrets (CRITICAL: never commit keys)
+.env
+.env.*
+*.pem
+*.key
+
+# Virtual environments
+venv/
+.venv/
+env/
+.env/
+ENV/
+*venv*/
+
+# Word documents & local notes
+*.docx
+*.doc
+~$*.docx
+~$*.doc
+
+# Python cache & build artifacts
+__pycache__/
+*.py[cod]
+*$py.class
+*.so
+.Python
+build/
+dist/
+*.egg-info/
+
+# Local vector stores, models & logs
+chroma_db/
+faiss_index/
+models/
+*.log
+*.sqlite3
+
+# IDE & OS files
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db
+
+backups/

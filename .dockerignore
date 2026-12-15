@@ -1,0 +1,11 @@
+.env
+.env.*
+.git
+.gitignore
+__pycache__/
+*.py[cod]
+chroma_db/
+models/
+*.log
+*.docx
+backups/
