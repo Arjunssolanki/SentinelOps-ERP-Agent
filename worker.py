@@ -73,4 +73,4 @@ async def run_daemon(poll_interval_seconds: int = 30, run_once: bool = False):
 
 if __name__ == "__main__":
     once_flag = "--once" in sys.argv
-    asyncio.run(run_daemon(poll_interval_seconds=30, run_once=once_flag))
+    asyncio.run(run_daemon(poll_interval_seconds=900, run_once=once_flag))

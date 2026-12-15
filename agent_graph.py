@@ -1,7 +1,6 @@
 import os
 import json
 import uuid
-import asyncio
 from typing import TypedDict, List, Dict, Any
 from dotenv import load_dotenv
 from langgraph.graph import StateGraph, END
@@ -36,19 +35,20 @@ class AgentState(TypedDict):
     final_response: str
     status: str
 
-def get_routed_llm(amount_total: float):
+def get_candidate_llms(amount_total: float):
     groq_key = os.getenv("GROQ_API_KEY", "").strip()
     gemini_key = os.getenv("GEMINI_API_KEY", "").strip()
+    candidates = []
 
     if amount_total <= 500.0 and groq_key:
-        return (
+        candidates.append((
             ChatGroq(model="openai/gpt-oss-20b", temperature=0, api_key=groq_key),
             "groq/openai/gpt-oss-20b (Economy Tier)",
             0.0001,
-        )
+        ))
 
     if gemini_key:
-        return (
+        candidates.append((
             ChatOpenAI(
                 model="gemini-2.5-flash",
                 temperature=0,
@@ -57,13 +57,21 @@ def get_routed_llm(amount_total: float):
             ),
             "google/gemini-2.5-flash (Reasoning Tier)",
             0.0005,
-        )
+        ))
 
-    return (
-        ChatGroq(model="qwen/qwen3.8-27b", temperature=0, api_key=groq_key),
-        "groq/qwen/qwen3.8-27b (Reasoning Tier)",
-        0.0003,
-    )
+    if groq_key:
+        candidates.append((
+            ChatGroq(model="openai/gpt-oss-120b", temperature=0, api_key=groq_key),
+            "groq/openai/gpt-oss-120b (Reasoning Tier)",
+            0.0004,
+        ))
+        candidates.append((
+            ChatGroq(model="openai/gpt-oss-20b", temperature=0, api_key=groq_key),
+            "groq/openai/gpt-oss-20b (Fallback Tier)",
+            0.0001,
+        ))
+
+    return candidates
 
 async def security_and_rag_node(state: AgentState) -> Dict[str, Any]:
     scan_for_injection(state["raw_ticket"])
@@ -124,7 +132,7 @@ async def reasoning_and_action_node(state: AgentState) -> Dict[str, Any]:
     }
 
     policy_text = "\n".join([p["text"] for p in state["matched_policies"]])
-    llm, model_label, est_cost = get_routed_llm(float(order_data["amount_total"]))
+    candidates = get_candidate_llms(float(order_data["amount_total"]))
 
     sys_prompt = (
         "You are an autonomous ERP Operations Agent. Analyze the masked dispute ticket, ERP order data, "
@@ -138,14 +146,24 @@ async def reasoning_and_action_node(state: AgentState) -> Dict[str, Any]:
         f"SOP Policies:\n{policy_text}"
     )
 
-    try:
-        response = await llm.ainvoke([SystemMessage(content=sys_prompt), HumanMessage(content=user_prompt)])
-        masked_decision = response.content
-    except Exception as exc:
-        fallback_llm = ChatGroq(model="qwen/qwen3.8-27b", temperature=0, api_key=os.getenv("GROQ_API_KEY"))
-        response = await fallback_llm.ainvoke([SystemMessage(content=sys_prompt), HumanMessage(content=user_prompt)])
-        masked_decision = response.content
-        model_label = f"groq/qwen/qwen3.8-27b (Failover after {type(exc).__name__})"
+    masked_decision = ""
+    model_label = ""
+    est_cost = 0.0
+    last_error = None
+
+    for llm, label, cost in candidates:
+        try:
+            response = await llm.ainvoke([SystemMessage(content=sys_prompt), HumanMessage(content=user_prompt)])
+            masked_decision = response.content
+            model_label = label
+            est_cost = cost
+            break
+        except Exception as exc:
+            last_error = exc
+            continue
+
+    if not masked_decision:
+        raise RuntimeError(f"All configured LLM providers failed. Last error: {last_error}")
 
     mcp_raw = await propose_credit_note(
         tenant_id=state["tenant_id"],
