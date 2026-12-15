@@ -19,7 +19,7 @@ In real business operations, giving an AI direct access to a company database is
    Every database action goes through a dedicated Model Context Protocol (MCP) server with built-in rules. Small, verified disputes of **$500.00 or less** are resolved and refunded automatically. Any dispute **over $500.00** is blocked from auto-execution and placed in a manager approval queue.
 
 3. **Smart Cost Routing (`agent_graph.py`):**
-   Not every ticket needs a heavy, expensive AI model. Routine low-value tickets are routed to a fast, low-cost model (`groq/openai/gpt-oss-20b`), while high-value or complex policy disputes are routed to a stronger reasoning model (`google/gemini-2.5-flash` with automatic failover to `groq/qwen/qwen3.8-27b`).
+   Not every ticket needs a heavy, expensive AI model. Routine low-value tickets (`<= $500`) are routed to a fast, low-cost model (`groq/openai/gpt-oss-20b`), while high-value disputes (`> $500`) are routed through a prioritized Reasoning Tier chain (`google/gemini-2.5-flash` with automatic failover to `groq/openai/gpt-oss-120b` and `groq/openai/gpt-oss-20b`) so rate limits or API hiccups never interrupt operations.
 
 4. **Multi-Tenant Data Isolation (`init_erp.sql`):**
    Multiple client companies (`tenant_alpha`, `tenant_beta`, etc.) can share the same platform safely. Every database query filters strictly by `tenant_id`, ensuring one client can never view or touch another client's orders or audit logs.
@@ -132,7 +132,7 @@ bash backup_db.sh
 
 > **Live Production Deployment (AWS EC2 Ubuntu + Elastic IP):** `http://65.2.101.227:8501`
 
-## 60-Second Reviewer Walkthrough (How to Test the Live App)
+## 60-Second Walkthrough (How to Test the Live App)
 
 Open **`http://65.2.101.227:8501`** and follow these four steps to see every security, routing, and governance feature in action:
 
