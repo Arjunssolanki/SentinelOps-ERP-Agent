@@ -65,4 +65,5 @@ class PiiSessionVault:
         restored = text
         for token, original_val in self._reverse_map.items():
             restored = restored.replace(token, original_val)
+        restored = re.sub(r"(?<!\\)\$", r"\\$", restored)
         return restored
