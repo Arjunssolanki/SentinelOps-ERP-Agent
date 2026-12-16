@@ -53,7 +53,7 @@ def get_candidate_llms(amount_total: float):
                 model="gemini-2.5-flash",
                 temperature=0,
                 api_key=gemini_key,
-                base_url="https://googleapis.com",
+                base_url="https://generativelanguage.googleapis.com/v1beta/openai/",
             ),
             "google/gemini-2.5-flash (Reasoning Tier)",
             0.0005,
