@@ -42,3 +42,4 @@ models/
 Thumbs.db
 
 backups/
+data/

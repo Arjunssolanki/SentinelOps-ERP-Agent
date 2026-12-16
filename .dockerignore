@@ -8,4 +8,4 @@ chroma_db/
 models/
 *.log
 *.docx
-backups/
+backups/data/
