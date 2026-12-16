@@ -10,3 +10,4 @@ langchain-openai==1.5.1
 streamlit==1.37.0
 pandas==2.3.3
 boto3
+tokenizers==0.20.3
