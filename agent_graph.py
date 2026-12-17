@@ -50,12 +50,12 @@ def get_candidate_llms(amount_total: float):
     if gemini_key:
         candidates.append((
             ChatOpenAI(
-                model="gemini-2.5-flash",
+                model="gemini-3.5-flash-lite",
                 temperature=0,
                 api_key=gemini_key,
                 base_url="https://generativelanguage.googleapis.com/v1beta/openai/",
             ),
-            "google/gemini-2.5-flash (Reasoning Tier)",
+            "google/gemini-3.5-flash-lite (Reasoning Tier)",
             0.0005,
         ))
 
