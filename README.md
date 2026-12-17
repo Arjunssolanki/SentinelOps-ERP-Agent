@@ -24,7 +24,7 @@ In real business operations, giving an AI direct access to a company database is
    Every database action goes through a dedicated Model Context Protocol (MCP v2) server with built-in rules. Small, verified disputes of **$500.00 or less** are resolved and refunded automatically. Any dispute **over $500.00** is blocked from auto-execution and placed in a manager approval queue.
 
 4. **Smart Cost Routing & Multi-Provider Failover (`agent_graph.py`):**
-   Routine low-value tickets (`<= $500`) are routed to a fast, low-cost model (`groq/openai/gpt-oss-20b`), while high-value disputes (`> $500`) are routed through a prioritized Reasoning Tier chain (`google/gemini-2.5-flash` with automatic failover to `groq/openai/gpt-oss-120b` and `groq/openai/gpt-oss-20b`) so API rate limits or transient errors never interrupt operations.
+   Routine low-value tickets (`<= $500`) are routed to a fast, low-cost model (`groq/openai/gpt-oss-20b`), while high-value disputes (`> $500`) are routed through a prioritized Reasoning Tier chain (`gemini-3.5-flash-lite` with automatic failover to `groq/openai/gpt-oss-120b` and `groq/openai/gpt-oss-20b`) so API rate limits or transient errors never interrupt operations.
 
 5. **Multi-Tenant Data Isolation (`init_erp.sql`):**
    Multiple client companies (`tenant_alpha`, `tenant_beta`) share the same platform safely. Every database query filters strictly by `tenant_id`, ensuring one client can never view or touch another client's orders or audit logs.
